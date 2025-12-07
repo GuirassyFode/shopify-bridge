@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Orders - Shopify Bridge{% endblock %}
+{% block content %}
+  <h2 class="text-xl mb-4">Orders</h2>
+  
+  <div class="mb-6 p-4 border rounded bg-blue-50">
+    <p class="mb-2">Welcome to Shopify Bridge!</p>
+    <p class="text-sm">This page would typically display a list of orders. For now, you can:</p>
+    <ul class="list-disc ml-6 mt-2">
+      <li><a href="{{ url_for('redeem') }}" class="text-blue-600 hover:underline">Redeem a voucher</a> for an existing order</li>
+    </ul>
+  </div>
+
+  <div class="p-4 border rounded bg-gray-50">
+    <h3 class="font-semibold mb-2">Getting Started</h3>
+    <p class="text-sm">To redeem a voucher:</p>
+    <ol class="list-decimal ml-6 mt-2 text-sm">
+      <li>Obtain a valid Shopify Order GID (format: gid://shopify/Order/12345)</li>
+      <li>Navigate to the <a href="{{ url_for('redeem') }}" class="text-blue-600 hover:underline">Redeem Voucher</a> page</li>
+      <li>Enter the Order GID and your voucher code</li>
+      <li>Click "Redeem" to process the voucher</li>
+    </ol>
+  </div>
+{% endblock %}

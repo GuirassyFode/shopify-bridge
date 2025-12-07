@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Shopify Bridge{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='input.css') }}" />
+    <style>
+      :root {
+        --primary: #008060;
+        --primary-light: #f0fdf4;
+        --success: #16a34a;
+        --error: #dc2626;
+        --error-light: #fee2e2;
+        --border: #e5e7eb;
+      }
+      
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+        color: #1f2937;
+        line-height: 1.6;
+      }
+      
+      header {
+        background: linear-gradient(135deg, var(--primary) 0%, #006b4a 100%);
+        color: white;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      
+      header h1 {
+        font-size: 1.875rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+      }
+      
+      header nav {
+        display: flex;
+        gap: 1.5rem;
+      }
+      
+      header nav a {
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        transition: opacity 0.2s;
+      }
+      
+      header nav a:hover {
+        opacity: 0.8;
+      }
+      
+      main {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 1rem;
+      }
+      
+      footer {
+        text-align: center;
+        margin-top: 4rem;
+        padding: 2rem;
+        color: #6b7280;
+        font-size: 0.875rem;
+      }
+      
+      .alert {
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid;
+        animation: slideIn 0.3s ease-out;
+      }
+      
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-0.5rem);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      .alert-success {
+        background: #dcfce7;
+        border-color: var(--success);
+        color: #15803d;
+      }
+      
+      .alert-error {
+        background: var(--error-light);
+        border-color: var(--error);
+        color: #991b1b;
+      }
+      
+      .alert-info {
+        background: #dbeafe;
+        border-color: #3b82f6;
+        color: #1e40af;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🛍️ Shopify Bridge</h1>
+      <nav>
+        <a href="{{ url_for('index') }}">Orders</a>
+        <a href="{{ url_for('redeem') }}">Redeem Voucher</a>
+      </nav>
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+      &copy; 2025 Shopify Bridge • Secure Voucher Redemption
+    </footer>
+  </body>
+</html>

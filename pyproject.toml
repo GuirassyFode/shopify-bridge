@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "shopify_bridge_app"
+version = "0.1.0"
+description = "Small Flask bridge for voucher redemption against Shopify GraphQL API"
+authors = ["You <you@example.com>"]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+Flask = "^2.3"
+Flask-WTF = "^1.2"
+requests = "^2.31"
+python-dotenv = "^1.0"
+redis = "^4.5"
+tenacity = "^8.2"  # retry utilities
+gunicorn = {version = "^21.1", optional = true}
+
+[tool.poetry.dev-dependencies]
+pytest = "^7.4"
+requests-mock = "^1.11"
+fakeredis = "^2.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
