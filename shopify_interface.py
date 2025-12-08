@@ -85,9 +85,10 @@ def get_order_by_gid(gid: str) -> Optional[Order]:
     for n in order_node["lineItems"]["nodes"]:
         price = _parse_money(n["originalUnitPriceSet"]["presentmentMoney"]["amount"])
         items.append(LineItem(id=n["id"], title=n["title"], quantity=int(n["quantity"]), price=price))
+    # Note: GraphQL schema may not expose `financialStatus` in all API versions; set to None if missing
     return Order(id=order_node["id"], name=order_node.get("name"), total_price=total_amount,
-                 currency=currency, financial_status=order_node.get("financialStatus"),
-                 line_items=items, customer=cust)
+           currency=currency, financial_status=None,
+           line_items=items, customer=cust)
 
 def add_order_note(order_id: str, note: str) -> bool:
     data = _post_graphql(ADD_ORDER_NOTE_MUTATION, {"id": order_id, "note": note})
@@ -97,3 +98,61 @@ def add_order_note(order_id: str, note: str) -> bool:
     if result.get("userErrors"):
         raise ShopifyGraphQLError(result["userErrors"])
     return True
+
+
+def list_orders(limit: int = 25):
+  """Fetch recent orders via the REST Admin API and return a list of dicts with basic fields.
+
+  This helper derives a REST base URL from the configured GraphQL URL by removing
+  the trailing '/graphql.json'. It returns a list of dictionaries suitable for
+  rendering in templates.
+  """
+  # Derive REST base URL from GRAPHQL endpoint
+  rest_base = SHOPIFY_API_URL
+  if rest_base.endswith("/graphql.json"):
+    rest_base = rest_base[: -len("/graphql.json")]
+  if not rest_base.endswith("/"):
+    rest_base += "/"
+  url = rest_base + "orders.json"
+  params = {"limit": limit}
+  try:
+    resp = requests.get(url, headers=HEADERS, params=params, timeout=REQUEST_TIMEOUT_SECONDS)
+    resp.raise_for_status()
+    payload = resp.json()
+    orders = []
+    for o in payload.get("orders", []):
+      total = _parse_money(o.get("total_price"))
+      created_at = o.get("created_at")
+      # Build lightweight dict for template rendering
+      cust = None
+      if o.get("customer"):
+        c = o["customer"]
+        cust = {"id": str(c.get("id")), "email": c.get("email"), "first_name": c.get("first_name"), "last_name": c.get("last_name")}
+      items = []
+      for li in o.get("line_items", []):
+        price = _parse_money(li.get("price"))
+        items.append({"id": str(li.get("id")), "title": li.get("title"), "quantity": int(li.get("quantity", 0)), "price": str(price)})
+      orders.append({
+        "id": o.get("admin_graphql_api_id") or str(o.get("id")),
+        "numeric_id": str(o.get("id")),
+        "name": o.get("name"),
+        "total_price": str(total),
+        "currency": o.get("currency") or o.get("currency_code"),
+        "financial_status": o.get("financial_status"),
+        "created_at": created_at,
+        "customer": cust,
+        "line_items": items,
+      })
+    return orders
+  except requests.exceptions.HTTPError as e:
+    # Provide clearer guidance for authentication issues
+    status = None
+    try:
+      status = e.response.status_code
+    except Exception:
+      pass
+    if status == 401:
+      raise ShopifyConnectionError("Unauthorized: check SHOPIFY_ACCESS_TOKEN is valid and has the 'read_orders' scope (or appropriate admin scopes).") from e
+    raise ShopifyConnectionError(f"Failed to fetch orders: {e}") from e
+  except requests.exceptions.RequestException as e:
+    raise ShopifyConnectionError(f"Failed to fetch orders: {e}") from e

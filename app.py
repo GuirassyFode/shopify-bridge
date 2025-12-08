@@ -6,7 +6,7 @@ from flask_wtf.csrf import CSRFProtect
 from dotenv import load_dotenv
 import redis
 import logging
-from shopify_interface import get_order_by_gid, add_order_note
+from shopify_interface import get_order_by_gid, add_order_note, list_orders
 from domain_objs import Order
 from datetime import timedelta
 
@@ -50,7 +50,22 @@ def idempotency_key(user_id: str, order_gid: str, voucher_code: str) -> str:
 
 @app.route("/")
 def index():
-    return render_template("order_list.html")
+    try:
+        orders = list_orders(limit=25)
+    except Exception as e:
+        logger.exception(f"Failed to list orders for index: {e}")
+        orders = []
+    return render_template("order_list.html", orders=orders)
+
+
+@app.route("/orders")
+def orders_view():
+    try:
+        orders = list_orders(limit=50)
+    except Exception as e:
+        logger.exception(f"Failed to list orders: {e}")
+        return render_template("order_list.html", orders=[], error="Unable to fetch orders from Shopify"), 502
+    return render_template("order_list.html", orders=orders)
 
 @app.route("/redeem", methods=["GET", "POST"])
 def redeem():

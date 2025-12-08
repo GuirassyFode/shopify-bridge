@@ -151,7 +151,7 @@ curl -H "X-Shopify-Access-Token: $SHOPIFY_ACCESS_TOKEN" \
 python create_test_order.py
 # Returns: Order GID: gid://shopify/Order/7018781507888
 ```
-
+![alt text](<Screenshot 2025-12-08 at 8.02.33 AM.png>)
 ## 🧪 Testing
 
 ### Run all tests with coverage
