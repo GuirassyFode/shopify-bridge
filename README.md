@@ -7,6 +7,10 @@
 
 A secure, production-ready Flask application for Shopify order voucher redemption via GraphQL API. Designed for enterprise-grade reliability with comprehensive error handling, input validation, and idempotent processing.
 
+## ⚡ Quick Deploy
+
+[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/GuirassyFode/shopify-bridge/tree/main)
+
 ## 🚀 Features
 
 - **Secure Voucher Redemption**: Redeem vouchers against Shopify orders with CSRF protection and input validation
@@ -227,10 +231,93 @@ docker run --secret shopify_token shopify-bridge:latest
 
 ## 🚀 Deployment
 
-### Heroku
+### Heroku (Recommended for Quick Start)
+
+#### Option 1: One-Click Deploy (Easiest)
+Click the button below to deploy directly to Heroku:
+
+[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/GuirassyFode/shopify-bridge/tree/main)
+
+#### Option 2: Manual Deployment via CLI
+
+**Prerequisites:**
+- Heroku account (free tier works for testing)
+- Heroku CLI installed (`brew install heroku` on macOS)
+- Git repository initialized
+
+**Steps:**
+
+1. **Login to Heroku**
 ```bash
+heroku login
+```
+
+2. **Create Heroku app**
+```bash
+heroku create your-app-name
+# Or let Heroku auto-generate: heroku create
+```
+
+3. **Add Redis add-on**
+```bash
+heroku addons:create heroku-redis:premium-0 --app your-app-name
+# Note: Premium-0 is $15/month; use hobby-dev ($0) for testing
+heroku addons:create heroku-redis:hobby-dev --app your-app-name
+```
+
+4. **Set environment variables**
+```bash
+heroku config:set FLASK_ENV=production --app your-app-name
+heroku config:set SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(32))") --app your-app-name
+heroku config:set SHOPIFY_API_URL="https://yourstore.myshopify.com/admin/api/2024-10/graphql.json" --app your-app-name
+heroku config:set SHOPIFY_ACCESS_TOKEN="shpat_your_token_here" --app your-app-name
+heroku config:set REQUEST_TIMEOUT_SECONDS=10 --app your-app-name
+```
+
+5. **Push to Heroku**
+```bash
+git remote add heroku https://git.heroku.com/your-app-name.git
 git push heroku main
-# Ensure Redis addon is installed: heroku addons:create heroku-redis
+```
+
+6. **Verify deployment**
+```bash
+heroku logs --tail --app your-app-name
+# Should show "Application running on http://..."
+```
+
+7. **Open your app**
+```bash
+heroku open --app your-app-name
+# Or visit: https://your-app-name.herokuapp.com/redeem
+```
+
+**Scaling:**
+```bash
+# View current dyno size
+heroku ps --app your-app-name
+
+# Scale to 2 web dynos
+heroku ps:scale web=2 --app your-app-name
+
+# View costs
+heroku billing --app your-app-name
+```
+
+**Troubleshooting:**
+```bash
+# View logs
+heroku logs -n 100 --app your-app-name
+
+# Check Redis connection
+heroku redis:info --app your-app-name
+
+# Restart app
+heroku restart --app your-app-name
+
+# Rollback to previous version
+heroku releases --app your-app-name
+heroku releases:rollback v2 --app your-app-name
 ```
 
 ### AWS ECS/Fargate

@@ -1,0 +1,42 @@
+{
+  "name": "Shopify Bridge - Voucher Redemption",
+  "description": "Secure Shopify order voucher redemption with GraphQL integration",
+  "keywords": ["shopify", "voucher", "redemption", "flask", "graphql"],
+  "repository": "https://github.com/GuirassyFode/shopify-bridge",
+  "success_url": "/",
+  "addons": [
+    {
+      "plan": "heroku-redis:premium-0"
+    }
+  ],
+  "env": {
+    "FLASK_ENV": {
+      "description": "Flask environment mode",
+      "value": "production"
+    },
+    "SECRET_KEY": {
+      "description": "Session encryption key (generate a strong random key using: python -c 'import secrets; print(secrets.token_urlsafe(32))')",
+      "generator": "secret"
+    },
+    "SHOPIFY_API_URL": {
+      "description": "Shopify GraphQL endpoint (e.g., https://mystore.myshopify.com/admin/api/2024-10/graphql.json)",
+      "required": true
+    },
+    "SHOPIFY_ACCESS_TOKEN": {
+      "description": "Shopify Admin API access token (keep this secret!)",
+      "required": true
+    },
+    "REQUEST_TIMEOUT_SECONDS": {
+      "description": "API request timeout in seconds",
+      "value": "10"
+    }
+  },
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "scripts": {
+    "postdeploy": "echo 'Deployment complete! App is running.'"
+  }
+}
